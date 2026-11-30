@@ -46,13 +46,13 @@ export function SearchDialog() {
             placeholder="Компании, контакты, поездки, страницы, задачи…"
           />
           <CommandList className="star-scroll max-h-[50vh]">
-            {!debounced && <div className="px-4 py-8 text-center text-sm text-muted-foreground">Начните вводить запрос…</div>}
+            {!debounced && <div className="hud-label px-4 py-8 text-center">Начните вводить запрос…</div>}
             {debounced && !has && !isFetching && <CommandEmpty>Ничего не найдено</CommandEmpty>}
             {data?.companies.length ? (
               <CommandGroup heading="Компании">
                 {data.companies.map((c) => (
                   <CommandItem key={c.id} value={c.id} onSelect={() => { close(); openCompany(c.id) }}>
-                    <Building2 className="h-4 w-4 text-violet-400" />
+                    <Building2 className="h-4 w-4 text-violet-300/80" />
                     <span className="flex-1">{c.name}</span>
                     <span className="text-xs text-muted-foreground">{c.city}</span>
                   </CommandItem>
@@ -63,7 +63,7 @@ export function SearchDialog() {
               <CommandGroup heading="Контакты">
                 {data.contacts.map((c) => (
                   <CommandItem key={c.id} value={c.id} onSelect={() => { close(); openCompany(c.companyId) }}>
-                    <Phone className="h-4 w-4 text-fuchsia-400" />
+                    <Phone className="h-4 w-4 text-fuchsia-300" />
                     <span className="flex-1">{c.name}{c.position ? `, ${c.position}` : ''}</span>
                     <span className="text-xs text-muted-foreground">{c.companyName}</span>
                   </CommandItem>
@@ -74,7 +74,7 @@ export function SearchDialog() {
               <CommandGroup heading="Поездки">
                 {data.trips.map((t) => (
                   <CommandItem key={t.id} value={t.id} onSelect={() => { close(); openTrip(t.id) }}>
-                    <Rocket className="h-4 w-4 text-amber-400" />
+                    <Rocket className="h-4 w-4 text-violet-300" />
                     <span className="flex-1">{t.title}</span>
                     <span className="text-xs text-muted-foreground">{t.cities}</span>
                   </CommandItem>
@@ -95,13 +95,13 @@ export function SearchDialog() {
               <CommandGroup heading="Задачи">
                 {data.tasks.map((t) => (
                   <CommandItem key={t.id} value={t.id} onSelect={() => { close(); setView('tasks') }}>
-                    <SquareCheck className={`h-4 w-4 ${t.done ? 'text-emerald-400' : 'text-zinc-400'}`} />
+                    <SquareCheck className={`h-4 w-4 ${t.done ? 'text-violet-300' : 'text-zinc-400'}`} />
                     <span className="flex-1">{t.title}</span>
                   </CommandItem>
                 ))}
               </CommandGroup>
             ) : null}
-            {isFetching && <div className="px-4 py-3 text-xs text-muted-foreground">Ищем среди звёзд…</div>}
+            {isFetching && <div className="hud-label px-4 py-3">Ищем среди звёзд…</div>}
           </CommandList>
         </Command>
       </DialogContent>

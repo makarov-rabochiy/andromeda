@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Unbounded } from "next/font/google";
+import { Manrope, Unbounded, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -15,15 +15,21 @@ const unbounded = Unbounded({
   weight: ["400", "600", "700", "800"],
 });
 
+const jbmono = JetBrains_Mono({
+  variable: "--font-jbmono",
+  subsets: ["cyrillic", "latin"],
+  weight: ["400", "500", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "АНДРОМЕДА — CRM для командировок",
+  title: "АНДРОМЕДА — мостик корабля",
   description:
-    "Личный планировщик командировок: воронка клиентов, канбан, план поездок по дням, финансы, отчёты в PDF и Excel, база знаний.",
+    "Кокпит командировок: воронка контрагентов, канбан, план поездок по дням, финансы, отчёты в PDF/Excel, отправка отчётов почтой.",
   icons: { icon: "/andromeda.svg" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06060e",
+  themeColor: "#050509",
   width: "device-width",
   initialScale: 1,
 };
@@ -33,7 +39,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru" className="dark" suppressHydrationWarning>
-      <body className={`${manrope.variable} ${unbounded.variable} antialiased bg-background text-foreground`}>
+      <body className={`${manrope.variable} ${unbounded.variable} ${jbmono.variable} antialiased bg-background text-foreground`}>
         {children}
         <Toaster />
       </body>

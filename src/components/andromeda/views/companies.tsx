@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { useNav } from '@/lib/store'
 import type { Company, Stage } from '@/lib/types'
-import { useStages, PriorityStars, StageBadge, TouchChip, EmptyState } from '../ui-bits'
+import { useStages, PriorityStars, StageBadge, StageDot, TouchChip, EmptyState } from '../ui-bits'
 import { daysSince, relativeDays } from '@/lib/format'
 import { CompanyCreateDialog } from '../create-dialogs'
 import { cn } from '@/lib/utils'
@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/hooks/use-toast'
-import { Building2, Columns3, Rows3, Search, Plus, MoreVertical, ArrowRight, MapPin } from 'lucide-react'
+import { Building2, Columns3, Rows3, Search, Plus, MoreVertical, ArrowRight, MapPin, Users } from 'lucide-react'
 
 export function CompaniesView() {
   const { openCompany, setView } = useNav()
@@ -62,7 +62,7 @@ export function CompaniesView() {
     <div className="flex flex-wrap items-center gap-2">
       <div className="mr-auto">
         <h1 className="font-display text-xl font-bold">Компании</h1>
-        <p className="text-xs text-muted-foreground">{companies.length} фирм в воронке</p>
+        <p className="hud-label">{companies.length} фирм в воронке</p>
       </div>
       <div className="relative">
         <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -115,8 +115,8 @@ export function CompaniesView() {
                   <TableCell className="hidden md:table-cell text-muted-foreground">{c.city || '—'}</TableCell>
                   <TableCell><StageBadge stage={c.stage} /></TableCell>
                   <TableCell className="hidden sm:table-cell"><PriorityStars p={c.priority} /></TableCell>
-                  <TableCell className="hidden lg:table-cell text-right">{c._count?.contacts ?? 0}</TableCell>
-                  <TableCell className="hidden lg:table-cell text-right">{c._count?.visits ?? 0}</TableCell>
+                  <TableCell className="hidden lg:table-cell text-right font-mono tabular-nums">{c._count?.contacts ?? 0}</TableCell>
+                  <TableCell className="hidden lg:table-cell text-right font-mono tabular-nums">{c._count?.visits ?? 0}</TableCell>
                   <TableCell className="hidden md:table-cell"><TouchChip days={daysSince(c.lastTouchAt)} /></TableCell>
                 </TableRow>
               ))}
@@ -154,12 +154,9 @@ export function CompaniesView() {
               }}
             >
               <div className="flex items-center gap-2 px-3 py-3">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: stage.color === 'zinc' ? '#a1a1aa' : stage.color === 'slate' ? '#64748b' : stage.color === 'violet' ? '#8b5cf6' : stage.color === 'fuchsia' ? '#d946ef' : stage.color === 'amber' ? '#f59e0b' : stage.color === 'emerald' ? '#10b981' : stage.color === 'rose' ? '#f43f5e' : stage.color === 'cyan' ? '#22d3ee' : '#8b5cf6' }}
-                />
+                <StageDot color={stage.color} />
                 <span className="text-sm font-semibold">{stage.name}</span>
-                <span className="rounded-full bg-white/5 px-1.5 text-xs text-muted-foreground">{items.length}</span>
+                <span className="rounded-sm bg-white/5 px-1.5 font-mono text-xs tabular-nums text-muted-foreground">{items.length}</span>
                 <div className="flex-1" />
                 <button
                   className="rounded p-1 text-muted-foreground hover:bg-white/10 hover:text-foreground"
@@ -181,8 +178,8 @@ export function CompaniesView() {
                   />
                 ))}
                 {items.length === 0 && (
-                  <div className="rounded-lg border border-dashed border-white/10 px-3 py-6 text-center text-[11px] text-muted-foreground/60">
-                    Перетащите карточку
+                  <div className="rounded-lg border border-dashed border-white/10 px-3 py-6 text-center">
+                    <span className="hud-label">перетащите карточку</span>
                   </div>
                 )}
               </div>
@@ -209,7 +206,7 @@ function CompanyCard({
     <div
       draggable
       onDragStart={(e) => { e.dataTransfer.setData('text/plain', company.id); e.dataTransfer.effectAllowed = 'move'; onDragStart() }}
-      className="group cursor-pointer rounded-lg border border-white/8 bg-card/80 p-3 transition-all hover:border-violet-500/40 hover:shadow-[0_0_20px_rgba(139,92,246,0.12)]"
+      className="group cursor-pointer rounded-lg border border-white/8 bg-card/80 p-3 transition-colors hover:border-violet-500/40"
       onClick={onOpen}
     >
       <div className="flex items-start justify-between gap-1">
@@ -231,7 +228,7 @@ function CompanyCard({
             <div className="px-2 py-1 text-[10px] uppercase text-muted-foreground">Переместить</div>
             {stages.filter((s) => s.id !== company.stageId).map((s) => (
               <DropdownMenuItem key={s.id} onClick={() => onMove(s.id)}>
-                <span className="h-2 w-2 rounded-full" style={{ background: s.color === 'zinc' ? '#a1a1aa' : s.color === 'slate' ? '#64748b' : '#8b5cf6' }} />
+                <StageDot color={s.color} />
                 {s.name}
               </DropdownMenuItem>
             ))}
@@ -242,14 +239,14 @@ function CompanyCard({
         <PriorityStars p={company.priority} />
         <div className="flex items-center gap-2">
           {company.tags && company.tags.split(',').filter(Boolean).slice(0, 2).map((t) => (
-            <span key={t} className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-muted-foreground">{t.trim()}</span>
+            <span key={t} className="rounded-sm bg-white/5 px-1.5 py-0.5 text-[10px] text-muted-foreground">{t.trim()}</span>
           ))}
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-between border-t border-white/5 pt-2">
+      <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2">
         <TouchChip days={days} />
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-          <span title="Контактов">{company._count?.contacts ?? 0}👤</span>
+          <span title="Контактов" className="inline-flex items-center gap-1 font-mono tabular-nums">{company._count?.contacts ?? 0}<Users className="h-3 w-3" /></span>
           <ArrowRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-60" />
         </div>
       </div>

@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/hooks/use-toast'
-import { Plus, SquareCheck, Star, Building2, MoreVertical, Trash2, Circle } from 'lucide-react'
+import { Plus, Star, Building2, Trash2 } from 'lucide-react'
 
 const COLUMNS: { status: 'todo' | 'doing' | 'done'; label: string; hint: string }[] = [
   { status: 'todo', label: 'К выполнению', hint: 'Ждут своего часа' },
@@ -53,7 +53,7 @@ export function TasksView() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-52 rounded bg-white/5" />
-        <div className="grid gap-3 md:grid-cols-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-72 rounded-xl bg-white/5" />)}</div>
+        <div className="grid gap-3 md:grid-cols-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-72 rounded-lg bg-white/5" />)}</div>
       </div>
     )
   }
@@ -66,7 +66,7 @@ export function TasksView() {
       <div className="flex flex-wrap items-center gap-2">
         <div className="mr-auto">
           <h1 className="font-display text-xl font-bold">Задачи</h1>
-          <p className="text-xs text-muted-foreground">{open.length} открытых • напоминания работают</p>
+          <p className="hud-label mt-1">{open.length} открытых • напоминания работают</p>
         </div>
         <Button size="sm" className="gap-1.5" onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" />Задача
@@ -80,8 +80,8 @@ export function TasksView() {
             <div
               key={col.status}
               className={cn(
-                'flex flex-col rounded-xl border bg-white/[0.02] p-3',
-                over === col.status ? 'border-primary/60 bg-primary/[0.06]' : 'border-white/8'
+                'flex flex-col rounded-lg border bg-white/[0.02] p-3',
+                over === col.status ? 'border-primary/60 bg-primary/[0.06]' : 'border-white/[0.06]'
               )}
               onDragOver={(e) => { e.preventDefault(); setOver(col.status) }}
               onDragLeave={() => setOver((o) => (o === col.status ? null : o))}
@@ -96,14 +96,14 @@ export function TasksView() {
               <div className="mb-3 flex items-baseline justify-between px-1">
                 <div>
                   <div className="text-sm font-semibold">{col.label}</div>
-                  <div className="text-[11px] text-muted-foreground">{col.hint}</div>
+                  <div className="hud-label mt-0.5">{col.hint}</div>
                 </div>
-                <span className="rounded-full bg-white/5 px-2 text-xs text-muted-foreground">{items.length}</span>
+                <span className="rounded-sm bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-zinc-400">{items.length}</span>
               </div>
               <div className="star-scroll max-h-[60vh] space-y-2 overflow-y-auto">
                 {items.length === 0 && (
-                  <div className="rounded-lg border border-dashed border-white/10 px-3 py-6 text-center text-[11px] text-muted-foreground/60">
-                    Пусто
+                  <div className="rounded-lg border border-dashed border-white/10 px-3 py-6 text-center">
+                    <span className="hud-label">Пусто</span>
                   </div>
                 )}
                 {items.map((t) => {
@@ -116,7 +116,7 @@ export function TasksView() {
                       onDragStart={(e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; setDrag(t.id) }}
                       className={cn(
                         'group cursor-grab rounded-lg border bg-card/80 p-3 transition-all hover:border-violet-500/40',
-                        overdue ? 'border-rose-500/30' : 'border-white/8'
+                        overdue ? 'border-rose-500/30' : 'border-white/[0.06]'
                       )}
                     >
                       <div className="flex items-start gap-2.5">
@@ -131,16 +131,17 @@ export function TasksView() {
                             )}
                             {due && (
                               <span className={cn(
-                                overdue ? 'font-semibold text-rose-400' : due.tone === 'warn' ? 'text-amber-300' : 'text-muted-foreground'
+                                'font-mono tabular-nums',
+                                overdue ? 'font-semibold text-rose-300' : due.tone === 'warn' ? 'text-amber-300/90' : 'text-muted-foreground'
                               )}>
                                 {t.dueAt ? `${toDateInput(t.dueAt)} • ` : ''}{due.text}
                               </span>
                             )}
-                            {t.priority === 1 && <span className="inline-flex items-center gap-0.5 text-amber-300"><Star className="h-3 w-3 fill-amber-300" />важно</span>}
+                            {t.priority === 1 && <span className="inline-flex items-center gap-0.5 text-violet-300"><Star className="h-3 w-3 fill-violet-300" />важно</span>}
                           </div>
                         </div>
                         <button
-                          className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-rose-500/10 hover:text-rose-400 group-hover:opacity-100 touch:opacity-100"
+                          className="rounded p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-rose-500/10 hover:text-rose-300 group-hover:opacity-100 touch:opacity-100"
                           aria-label="Удалить"
                           onClick={async () => {
                             await api(`/api/tasks/${t.id}`, { method: 'DELETE' })

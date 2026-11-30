@@ -15,30 +15,31 @@ export function useStages() {
 }
 
 export function StageDot({ color, className }: { color?: string; className?: string }) {
+  const c = STAGE_COLORS[color || 'violet'] || '#a78bfa'
   return (
     <span
-      className={cn('inline-block h-2.5 w-2.5 rounded-full shrink-0', className)}
-      style={{ background: STAGE_COLORS[color || 'violet'] || '#8b5cf6', boxShadow: `0 0 8px ${STAGE_COLORS[color || 'violet'] || '#8b5cf6'}66` }}
+      className={cn('inline-block h-2 w-2 rounded-full shrink-0', className)}
+      style={{ background: c, boxShadow: `0 0 6px ${c}55` }}
     />
   )
 }
 
 export function StageBadge({ stage }: { stage?: { name: string; color: string } | null }) {
   if (!stage) return <span className="text-xs text-muted-foreground">без стадии</span>
-  const c = STAGE_COLORS[stage.color] || '#8b5cf6'
+  const c = STAGE_COLORS[stage.color] || '#a78bfa'
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium"
-      style={{ background: `${c}1f`, color: c, border: `1px solid ${c}33` }}
+      className="inline-flex items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-[0.08em]"
+      style={{ background: 'rgba(255,255,255,0.04)', color: c, border: `1px solid ${c}30` }}
     >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />
+      <span className="h-1 w-1 rounded-full" style={{ background: c }} />
       {stage.name}
     </span>
   )
 }
 
 export function PriorityStars({ p, className }: { p: number; className?: string }) {
-  const color = p === 1 ? '#fbbf24' : p === 2 ? '#a78bfa' : '#52525b'
+  const color = p === 1 ? '#d3bfff' : p === 2 ? '#8b90a0' : '#4b4e5c'
   return (
     <span className={cn('inline-flex items-center gap-0.5', className)} title={p === 1 ? 'Высокий приоритет' : p === 2 ? 'Средний' : 'Низкий'}>
       {[1, 2, 3].map((i) => (
@@ -50,19 +51,20 @@ export function PriorityStars({ p, className }: { p: number; className?: string 
   )
 }
 
+/* Кокпит-индикаторы: монохром + акцент для «живых» состояний, красный — только тревога */
 const STATUS_STYLES: Record<string, string> = {
-  draft: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
-  planning: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  approved: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  active: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  done: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-  reported: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
-  planned: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
-  confirmed: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-  moved: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  cancelled: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  todo: 'bg-zinc-500/15 text-zinc-300 border-zinc-500/30',
-  doing: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+  draft: 'bg-white/[0.03] text-zinc-400 border-white/10',
+  planning: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
+  approved: 'bg-white/[0.06] text-zinc-100 border-white/25',
+  active: 'bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/40',
+  done: 'bg-white/[0.04] text-zinc-300 border-white/15',
+  reported: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
+  planned: 'bg-white/[0.03] text-zinc-400 border-white/10',
+  confirmed: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
+  moved: 'bg-amber-500/10 text-amber-300/90 border-amber-500/30',
+  cancelled: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
+  todo: 'bg-white/[0.03] text-zinc-400 border-white/10',
+  doing: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -73,21 +75,25 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium', STATUS_STYLES[status] || 'border-border text-muted-foreground', className)}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em]', STATUS_STYLES[status] || 'border-white/10 text-muted-foreground bg-white/[0.03]', className)}>
+      {(status === 'active' || status === 'doing') && <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
+      </span>}
       {STATUS_LABELS[status] || status}
     </span>
   )
 }
 
 export function TouchChip({ days }: { days: number }) {
-  const tone = days >= 90 ? 'text-rose-400' : days >= 60 ? 'text-amber-400' : days >= 30 ? 'text-zinc-400' : 'text-emerald-400'
-  return <span className={cn('text-[11px]', tone)}>{days >= 999 ? 'никогда' : `${days} дн. назад`}</span>
+  const tone = days >= 90 ? 'text-rose-300' : days >= 60 ? 'text-amber-300/90' : days >= 30 ? 'text-zinc-400' : 'text-violet-300/80'
+  return <span className={cn('font-mono text-[11px]', tone)}>{days >= 999 ? 'никогда' : `${days} дн.`}</span>
 }
 
 export function EmptyState({ icon, title, hint, action }: { icon: React.ReactNode; title: string; hint?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-12 text-center">
-      <div className="mb-3 text-muted-foreground/60">{icon}</div>
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-white/10 bg-white/[0.015] px-6 py-12 text-center">
+      <div className="mb-3 text-muted-foreground/50">{icon}</div>
       <p className="text-sm font-medium text-foreground/90">{title}</p>
       {hint && <p className="mt-1 max-w-sm text-xs text-muted-foreground">{hint}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -95,20 +101,22 @@ export function EmptyState({ icon, title, hint, action }: { icon: React.ReactNod
   )
 }
 
-export function SectionCard({ title, icon, action, children, className }: {
+export function SectionCard({ title, icon, action, children, className, tag }: {
   title?: string
   icon?: React.ReactNode
   action?: React.ReactNode
   children: React.ReactNode
   className?: string
+  tag?: string
 }) {
   return (
-    <section className={cn('rounded-xl glass p-4 md:p-5', className)}>
+    <section className={cn('relative rounded-lg glass p-4 md:p-5', className)}>
       {(title || action) && (
         <header className="mb-4 flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground/90">
             {icon}
             {title}
+            {tag && <span className="hud-label ml-1 hidden sm:inline">{'// '}{tag}</span>}
           </h2>
           {action}
         </header>
@@ -118,30 +126,25 @@ export function SectionCard({ title, icon, action, children, className }: {
   )
 }
 
-export function KpiCard({ label, value, icon, tone = 'violet', hint }: {
+export function KpiCard({ label, value, icon, hint, pulse }: {
   label: string
   value: React.ReactNode
   icon: React.ReactNode
-  tone?: 'violet' | 'fuchsia' | 'amber' | 'emerald' | 'rose'
   hint?: string
+  pulse?: boolean
 }) {
-  const tones: Record<string, string> = {
-    violet: 'from-violet-500/20 to-transparent text-violet-300',
-    fuchsia: 'from-fuchsia-500/20 to-transparent text-fuchsia-300',
-    amber: 'from-amber-500/20 to-transparent text-amber-300',
-    emerald: 'from-emerald-500/20 to-transparent text-emerald-300',
-    rose: 'from-rose-500/20 to-transparent text-rose-300',
-  }
   return (
-    <div className="relative overflow-hidden rounded-xl glass p-4">
-      <div className={cn('absolute inset-x-0 top-0 h-16 bg-gradient-to-b pointer-events-none', tones[tone])} />
-      <div className="relative flex items-start justify-between">
-        <div>
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
-          <p className="mt-1 font-display text-2xl font-semibold text-foreground">{value}</p>
-          {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
+    <div className="relative overflow-hidden rounded-lg glass p-4">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/60 to-transparent" />
+      <div className="relative flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="hud-label">{label}</p>
+          <p className="mt-1.5 font-display text-2xl font-semibold tabular-nums text-foreground">{value}</p>
+          {hint && <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{hint}</p>}
         </div>
-        <div className={cn('rounded-lg bg-white/5 p-2', tones[tone].split(' ').pop())}>{icon}</div>
+        <div className={cn('shrink-0 rounded-md border border-white/10 bg-white/[0.04] p-2 text-violet-300/90', pulse && 'text-fuchsia-300')}>
+          {icon}
+        </div>
       </div>
     </div>
   )

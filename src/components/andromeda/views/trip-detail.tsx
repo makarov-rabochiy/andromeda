@@ -23,7 +23,7 @@ import { Progress } from '@/components/ui/progress'
 import { toast } from '@/hooks/use-toast'
 import {
   ArrowLeft, Rocket, MapPin, Plus, Trash2, Bus, Building2, Clock, FileDown, FileSpreadsheet,
-  CheckCircle2, Circle, ListChecks, Wallet, TrendingDown, Star, Phone,
+  CheckCircle2, Circle, ListChecks, Wallet, TrendingDown, Star, Phone, Mail, CalendarPlus, Send,
 } from 'lucide-react'
 
 export function TripDetailView({ id }: { id: string }) {
@@ -33,6 +33,7 @@ export function TripDetailView({ id }: { id: string }) {
   const [visitOpen, setVisitOpen] = React.useState(false)
   const [editingVisit, setEditingVisit] = React.useState<Visit | null>(null)
   const [roadFor, setRoadFor] = React.useState<{ date: string; half: string } | null>(null)
+  const [sendOpen, setSendOpen] = React.useState(false)
 
   const patchTrip = useMutation({
     mutationFn: (data: Record<string, unknown>) => api(`/api/trips/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
@@ -65,14 +66,14 @@ export function TripDetailView({ id }: { id: string }) {
       </Button>
 
       {/* Шапка */}
-      <header className="rounded-xl glass p-4 md:p-5">
+      <header className="hud-corners rounded-lg glass p-4 md:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="flex items-center gap-2 text-xl font-bold md:text-2xl">
-              <Rocket className="h-6 w-6 shrink-0 text-amber-300" />{trip.title}
+              <Rocket className="h-6 w-6 shrink-0 text-violet-300" />{trip.title}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span>{fmtDateShort(trip.dateStart)} — {fmtDateShort(trip.dateEnd)}</span>
+              <span className="font-mono tabular-nums">{fmtDateShort(trip.dateStart)} — {fmtDateShort(trip.dateEnd)}</span>
               {trip.cities && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{trip.cities}</span>}
               <span>{visitList.length} визитов • {doneCount} состоялось</span>
             </div>
@@ -85,11 +86,17 @@ export function TripDetailView({ id }: { id: string }) {
                 {TRIP_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => download(`/api/export/trip/${id}/xlsx`)}>
-              <FileSpreadsheet className="h-4 w-4 text-emerald-400" />Excel
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => download(`/api/export/trip/${id}/xlsx`)} title="Скачать Excel">
+              <FileSpreadsheet className="h-4 w-4 text-zinc-300" />Excel
             </Button>
-            <Button size="sm" className="gap-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500" onClick={() => download(`/api/export/trip/${id}/pdf`)}>
-              <FileDown className="h-4 w-4" />PDF-отчёт
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => download(`/api/export/trip/${id}/ics`)} title="Импорт в Google Calendar / Apple Calendar">
+              <CalendarPlus className="h-4 w-4 text-zinc-300" /><span className="hidden md:inline">В календарь</span>
+            </Button>
+            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => download(`/api/export/trip/${id}/pdf`)} title="Скачать PDF">
+              <FileDown className="h-4 w-4 text-zinc-300" />PDF
+            </Button>
+            <Button size="sm" className="gap-1.5 bg-primary hover:bg-violet-500" onClick={() => setSendOpen(true)}>
+              <Mail className="h-4 w-4" />Отправить
             </Button>
           </div>
         </div>
@@ -127,7 +134,7 @@ export function TripDetailView({ id }: { id: string }) {
 
         {/* ОТЧЁТ */}
         <TabsContent value="report">
-          <ReportTab trip={trip} visits={visits} finance={finance} tripId={id} />
+          <ReportTab trip={trip} visits={visits} finance={finance} tripId={id} onSend={() => setSendOpen(true)} />
         </TabsContent>
       </Tabs>
 
@@ -146,6 +153,12 @@ export function TripDetailView({ id }: { id: string }) {
         onOpenChange={(v) => !v && setRoadFor(null)}
         tripId={id}
         slot={roadFor}
+      />
+      <SendReportDialog
+        open={sendOpen}
+        onOpenChange={setSendOpen}
+        tripId={id}
+        tripTitle={trip.title}
       />
     </div>
   )
@@ -197,7 +210,7 @@ function DayPlanner({
     <div className="space-y-3">
       {/* Неспланированные */}
       <div
-        className={cn('rounded-xl border border-dashed p-3 transition-colors', over === 'backlog' ? 'border-primary/60 bg-primary/[0.06]' : 'border-white/15 bg-white/[0.02]')}
+        className={cn('rounded-lg border border-dashed p-3 transition-colors', over === 'backlog' ? 'border-primary/60 bg-primary/[0.06]' : 'border-white/15 bg-white/[0.02]')}
         {...dropHandlers('backlog', null, 'first')}
       >
         <div className="mb-2 flex items-center justify-between">
@@ -221,13 +234,13 @@ function DayPlanner({
           const d = new Date(date)
           const isToday = toDateInput(new Date()) === date
           return (
-            <div key={date} className={cn('rounded-xl border bg-white/[0.02] p-3', isToday ? 'border-amber-500/40' : 'border-white/8')}>
+            <div key={date} className={cn('rounded-lg border bg-white/[0.02] p-3', isToday ? 'border-violet-500/40' : 'border-white/[0.08]')}>
               <div className="mb-2 flex items-baseline justify-between">
                 <div>
-                  <div className={cn('text-sm font-bold', isToday && 'text-amber-300')}>{dayName(d)}</div>
+                  <div className={cn('text-sm font-bold', isToday && 'text-violet-300')}>{dayName(d)}</div>
                   <div className="text-[11px] text-muted-foreground">{d.getDate()} {['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][d.getMonth()]}</div>
                 </div>
-                {isToday && <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">СЕГОДНЯ</span>}
+                {isToday && <span className="rounded bg-violet-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-violet-300">СЕГОДНЯ</span>}
               </div>
               {(['first', 'second'] as const).map((half) => {
                 const key = `${date}-${half}`
@@ -270,7 +283,7 @@ function DayPlanner({
 const VISIT_STATUS_BORDER: Record<string, string> = {
   planned: 'border-l-zinc-500',
   confirmed: 'border-l-violet-400',
-  done: 'border-l-emerald-400',
+  done: 'border-l-zinc-200',
   moved: 'border-l-amber-400',
   cancelled: 'border-l-rose-500',
 }
@@ -287,9 +300,9 @@ function VisitCard({ visit, onEdit, onDragStart }: { visit: Visit; onEdit: () =>
         draggable
         onDragStart={(e) => { e.dataTransfer.setData('text/plain', visit.id); e.dataTransfer.effectAllowed = 'move'; onDragStart() }}
         onClick={onEdit}
-        className="cursor-pointer rounded-md border-l-2 border-l-amber-500/70 bg-amber-500/[0.07] px-2.5 py-2 transition-colors hover:bg-amber-500/[0.12]"
+        className="cursor-pointer rounded-md border-l-2 border-l-zinc-400 bg-white/[0.05] px-2.5 py-2 transition-colors hover:bg-white/[0.09]"
       >
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-200/90">
+        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-zinc-300">
           <Bus className="h-3 w-3" />{visit.roadLabel || 'Дорога'}
         </div>
       </div>
@@ -453,7 +466,7 @@ function VisitDialog({
                       )}
                     >
                       {c.name}{c.position ? `, ${c.position}` : ''}
-                      {c.role === 'ЛПР' && <Star className="ml-1 inline h-3 w-3 text-amber-400" />}
+                      {c.role === 'ЛПР' && <Star className="ml-1 inline h-3 w-3 text-violet-300" />}
                     </button>
                   )
                 })}
@@ -520,7 +533,7 @@ function VisitDialog({
         </div>
         <div className="flex items-center justify-between gap-2 mt-1">
           {visit ? (
-            <Button variant="ghost" size="sm" className="gap-1 text-rose-400" onClick={() => del.mutate()}>
+            <Button variant="ghost" size="sm" className="gap-1 text-rose-300" onClick={() => del.mutate()}>
               <Trash2 className="h-4 w-4" />Удалить
             </Button>
           ) : <span />}
@@ -558,7 +571,7 @@ function RoadDialog({ open, onOpenChange, tripId, slot }: { open: boolean; onOpe
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="glass sm:max-w-sm">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><Bus className="h-4 w-4 text-amber-400" />Дорога</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><Bus className="h-4 w-4 text-zinc-400" />Дорога</DialogTitle></DialogHeader>
         <div>
           <Label className="mb-1.5 block text-xs text-muted-foreground">Куда едем</Label>
           <Input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Волгоград → Астрахань" onKeyDown={(e) => e.key === 'Enter' && label.trim() && create.mutate()} />
@@ -597,7 +610,7 @@ function ChecklistTab({ tripId, items }: { tripId: string; items: ChecklistItem[
     <div className="mx-auto max-w-xl space-y-4">
       <div className="rounded-xl glass p-4">
         <div className="mb-2 flex items-center justify-between text-sm">
-          <span className="flex items-center gap-2 font-semibold"><ListChecks className="h-4 w-4 text-violet-400" />Подготовка к поездке</span>
+          <span className="flex items-center gap-2 font-semibold"><ListChecks className="h-4 w-4 text-violet-300/80" />Подготовка к поездке</span>
           <span className="text-xs text-muted-foreground">{done} из {items.length}</span>
         </div>
         <Progress value={pct} className="h-2" />
@@ -607,7 +620,7 @@ function ChecklistTab({ tripId, items }: { tripId: string; items: ChecklistItem[
           <div key={item.id} className="group flex items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-white/[0.04]">
             <Checkbox checked={item.done} onCheckedChange={() => toggle.mutate(item)} />
             <span className={cn('flex-1 text-sm', item.done && 'text-muted-foreground line-through')}>{item.text}</span>
-            <button className="rounded p-1 text-rose-400 opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100" onClick={() => del.mutate(item.id)} aria-label="Удалить">
+            <button className="rounded p-1 text-rose-300 opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100" onClick={() => del.mutate(item.id)} aria-label="Удалить">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -668,11 +681,11 @@ function FinanceTab({ tripId, trip, finance, onPatchTrip }: {
     <div className="space-y-4">
       {/* Сводка */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl glass p-4">
-          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground"><Wallet className="h-3.5 w-3.5" />Получено</div>
+        <div className="rounded-lg glass p-4">
+          <div className="hud-label flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5" />Получено</div>
           <div className="mt-1 flex items-baseline gap-2">
             <input
-              className="w-28 bg-transparent font-display text-xl font-bold outline-none md:w-36 md:text-2xl"
+              className="w-28 bg-transparent font-display text-xl font-bold tabular-nums outline-none md:w-36 md:text-2xl"
               value={received}
               onChange={(e) => setReceived(e.target.value.replace(/[^\d.]/g, ''))}
               onBlur={() => { const v = Number(received) || 0; if (v !== trip.received) onPatchTrip({ received: v }) }}
@@ -680,16 +693,16 @@ function FinanceTab({ tripId, trip, finance, onPatchTrip }: {
             <span className="text-sm text-muted-foreground">₽</span>
           </div>
         </div>
-        <div className="rounded-xl glass p-4">
-          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground"><TrendingDown className="h-3.5 w-3.5" />Потрачено</div>
-          <div className="mt-1 font-display text-xl font-bold text-rose-300 md:text-2xl">{fmtMoney(spent)}</div>
+        <div className="rounded-lg glass p-4">
+          <div className="hud-label flex items-center gap-1.5"><TrendingDown className="h-3.5 w-3.5" />Потрачено</div>
+          <div className="mt-1 font-display text-xl font-bold tabular-nums text-rose-300 md:text-2xl">{fmtMoney(spent)}</div>
         </div>
-        <div className="rounded-xl glass p-4">
-          <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+        <div className="rounded-lg glass p-4">
+          <div className="hud-label flex items-center gap-1.5">
             {balance >= 0 ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Clock className="h-3.5 w-3.5" />}
             {balance >= 0 ? 'Остаток' : 'Мне должны'}
           </div>
-          <div className={cn('mt-1 font-display text-xl font-bold md:text-2xl', balance >= 0 ? 'text-emerald-300' : 'text-amber-300')}>
+          <div className={cn('mt-1 font-display text-xl font-bold tabular-nums md:text-2xl', balance >= 0 ? 'text-zinc-100' : 'text-amber-300')}>
             {fmtMoney(Math.abs(balance))}
           </div>
         </div>
@@ -716,13 +729,13 @@ function FinanceTab({ tripId, trip, finance, onPatchTrip }: {
                     />
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/5">
+                    <div className="h-1 flex-1 overflow-hidden rounded-sm bg-white/5">
                       <div
-                        className={cn('h-full rounded-full', fact > plan && plan > 0 ? 'bg-rose-500' : 'bg-emerald-500')}
+                        className={cn('h-full rounded-sm', fact > plan && plan > 0 ? 'bg-rose-500' : 'bg-violet-500')}
                         style={{ width: plan ? `${Math.min((fact / plan) * 100, 100)}%` : '0%' }}
                       />
                     </div>
-                    <span className="text-[10px] text-muted-foreground">факт {fmtMoney(fact)}</span>
+                    <span className="font-mono text-[10px] tabular-nums text-muted-foreground">факт {fmtMoney(fact)}</span>
                   </div>
                 </div>
               )
@@ -738,11 +751,11 @@ function FinanceTab({ tripId, trip, finance, onPatchTrip }: {
             {actual.map((f) => (
               <div key={f.id} className="group flex items-center gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
                 <span className={cn(
-                  'w-24 shrink-0 truncate rounded px-1.5 py-0.5 text-center text-[10px]',
-                  f.category === 'Топливо' ? 'bg-amber-500/10 text-amber-300' :
+                  'w-24 shrink-0 truncate rounded-sm px-1.5 py-0.5 text-center font-mono text-[10px] uppercase tracking-wide',
+                  f.category === 'Топливо' ? 'bg-white/[0.06] text-zinc-200' :
                   f.category === 'Гостиница' ? 'bg-violet-500/10 text-violet-300' :
-                  f.category === 'Суточные' ? 'bg-cyan-500/10 text-cyan-300' :
-                  f.category === 'Представительские' ? 'bg-fuchsia-500/10 text-fuchsia-300' :
+                  f.category === 'Суточные' ? 'bg-white/[0.06] text-zinc-300' :
+                  f.category === 'Представительские' ? 'bg-violet-500/[0.07] text-violet-300/90' :
                   'bg-white/5 text-muted-foreground'
                 )}>{f.category}</span>
                 <span className="min-w-0 flex-1 truncate text-xs">
@@ -750,7 +763,7 @@ function FinanceTab({ tripId, trip, finance, onPatchTrip }: {
                   {f.company && <span className="text-muted-foreground"> — {f.company.name}</span>}
                 </span>
                 <span className="shrink-0 text-xs font-semibold">{fmtMoney(f.amount)}</span>
-                <button className="shrink-0 rounded p-1 text-rose-400 opacity-0 transition-opacity hover:bg-rose-500/10 group-hover:opacity-100 touch:opacity-100" onClick={() => del(f.id)} aria-label="Удалить">
+                <button className="shrink-0 rounded p-1 text-rose-300 opacity-0 transition-opacity hover:bg-rose-500/10 group-hover:opacity-100 touch:opacity-100" onClick={() => del(f.id)} aria-label="Удалить">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -783,8 +796,8 @@ function FinanceTab({ tripId, trip, finance, onPatchTrip }: {
   )
 }
 
-/* ================= ОТЧЁТ (превью + экспорт) ================= */
-function ReportTab({ trip, visits, finance, tripId }: { trip: Trip; visits: Visit[]; finance: FinanceItem[]; tripId: string }) {
+/* ================= ОТЧЁТ (превью + экспорт + отправка) ================= */
+function ReportTab({ trip, visits, finance, tripId, onSend }: { trip: Trip; visits: Visit[]; finance: FinanceItem[]; tripId: string; onSend: () => void }) {
   const days: string[] = []
   for (let d = new Date(trip.dateStart); d <= new Date(trip.dateEnd); d.setDate(d.getDate() + 1)) days.push(toDateInput(d))
 
@@ -805,19 +818,22 @@ function ReportTab({ trip, visits, finance, tripId }: { trip: Trip; visits: Visi
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">Предварительный просмотр. Кнопки экспорта — в шапке поездки.</p>
-        <div className="flex gap-2">
+        <p className="hud-label">предпросмотр // отправка — в шапке поездки</p>
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" className="gap-1.5" onClick={() => download(`/api/export/trip/${tripId}/xlsx`)}>
-            <FileSpreadsheet className="h-4 w-4 text-emerald-400" />Скачать Excel
+            <FileSpreadsheet className="h-4 w-4 text-zinc-300" />Excel
           </Button>
-          <Button size="sm" className="gap-1.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500" onClick={() => download(`/api/export/trip/${tripId}/pdf`)}>
-            <FileDown className="h-4 w-4" />Скачать PDF
+          <Button size="sm" variant="outline" className="gap-1.5" onClick={() => download(`/api/export/trip/${tripId}/pdf`)}>
+            <FileDown className="h-4 w-4 text-zinc-300" />PDF
+          </Button>
+          <Button size="sm" className="gap-1.5 bg-primary hover:bg-violet-500" onClick={onSend}>
+            <Send className="h-4 w-4" />Отправить на почту
           </Button>
         </div>
       </div>
 
       {/* Бумага */}
-      <div className="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white text-zinc-900 shadow-2xl">
+      <div className="mx-auto max-w-3xl overflow-hidden rounded-lg bg-white text-zinc-900 shadow-2xl">
         <div className="px-6 py-6 md:px-10 md:py-8">
           <div className="flex items-center justify-between border-b-2 border-violet-600 pb-3">
             <span className="font-display text-xs font-bold tracking-[0.3em] text-violet-700">АНДРОМЕДА</span>
@@ -904,7 +920,7 @@ function ReportTab({ trip, visits, finance, tripId }: { trip: Trip; visits: Visi
                   <td className="border border-zinc-200 px-2 py-1.5">{cat}</td>
                   <td className="border border-zinc-200 px-2 py-1.5 text-right">{fmtMoney(v.plan)}</td>
                   <td className="border border-zinc-200 px-2 py-1.5 text-right">{fmtMoney(v.fact)}</td>
-                  <td className={cn('border border-zinc-200 px-2 py-1.5 text-right', v.plan - v.fact >= 0 ? 'text-emerald-600' : 'text-rose-600')}>
+                  <td className={cn('border border-zinc-200 px-2 py-1.5 text-right', v.plan - v.fact >= 0 ? 'text-violet-700' : 'text-rose-600')}>
                     {fmtMoney(v.plan - v.fact, true)}
                   </td>
                 </tr>
@@ -920,12 +936,159 @@ function ReportTab({ trip, visits, finance, tripId }: { trip: Trip; visits: Visi
           <div className="mt-3 space-y-0.5 text-xs">
             <div>Получено: <b>{fmtMoney(trip.received)}</b></div>
             <div>Потрачено: <b>{fmtMoney(spent)}</b></div>
-            <div className={balance >= 0 ? 'font-bold text-emerald-600' : 'font-bold text-rose-600'}>
+            <div className={balance >= 0 ? 'font-bold text-violet-700' : 'font-bold text-rose-600'}>
               {balance >= 0 ? `Остаток: ${fmtMoney(balance)}` : `Мне должны: ${fmtMoney(-balance)}`}
             </div>
           </div>
         </div>
       </div>
     </div>
+  )
+}
+
+/* ================= ОТПРАВКА ОТЧЁТА НА ПОЧТУ ================= */
+interface MailSettingsPublic {
+  smtpHost: string
+  smtpPort: number
+  smtpSecure: boolean
+  smtpUser: string
+  hasPassword: boolean
+  fromName: string
+  defaultTo: string
+}
+
+function SendReportDialog({ open, onOpenChange, tripId, tripTitle }: {
+  open: boolean
+  onOpenChange: (v: boolean) => void
+  tripId: string
+  tripTitle: string
+}) {
+  const { data: settingsData } = useQuery({
+    queryKey: ['mail-settings'],
+    queryFn: () => api<{ settings: MailSettingsPublic }>('/api/settings'),
+    enabled: open,
+    staleTime: 60000,
+  })
+  const { data: preview, isLoading: previewLoading } = useQuery({
+    queryKey: ['trip-report-html', tripId],
+    queryFn: () => api<{ html: string; subject: string }>(`/api/export/trip/${tripId}/html`),
+    enabled: open,
+  })
+
+  const [to, setTo] = React.useState('')
+  const [subject, setSubject] = React.useState('')
+  const [note, setNote] = React.useState('')
+  const [attachPdf, setAttachPdf] = React.useState(true)
+  const [touchedTo, setTouchedTo] = React.useState(false)
+
+  React.useEffect(() => {
+    if (open) {
+      setNote('')
+      setTouchedTo(false)
+      setSubject('')
+    }
+  }, [open])
+
+  React.useEffect(() => {
+    if (settingsData?.settings && !touchedTo) setTo(settingsData.settings.defaultTo || '')
+  }, [settingsData, touchedTo])
+
+  React.useEffect(() => {
+    if (preview?.subject && !subject) setSubject(preview.subject)
+  }, [preview, subject])
+
+  const send = useMutation({
+    mutationFn: () =>
+      api(`/api/export/trip/${tripId}/email`, {
+        method: 'POST',
+        body: JSON.stringify({ to: to.trim(), subject: subject.trim(), note: note.trim(), attachPdf }),
+      }),
+    onSuccess: () => {
+      toast({ title: 'Отчёт отправлен', description: `Письмо ушло на ${to.trim()}` })
+      onOpenChange(false)
+    },
+    onError: (e: Error) => toast({ title: 'Отправка не удалась', description: e.message, variant: 'destructive' }),
+  })
+
+  const mailConfigured = settingsData?.settings?.smtpUser && settingsData.settings.hasPassword
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="glass star-scroll max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 font-display">
+            <Mail className="h-4 w-4 text-violet-300" />Отправка отчёта
+          </DialogTitle>
+          <p className="hud-label">канал связи // {settingsData?.settings?.smtpHost || 'не настроен'}</p>
+        </DialogHeader>
+
+        {!mailConfigured && (
+          <div className="rounded-md border border-amber-500/30 bg-amber-500/[0.07] px-3 py-2 text-xs text-amber-200/90">
+            Почта не настроена. Укажите логин mail.ru и пароль приложения в Настройках → Связь — и возвращайтесь.
+          </div>
+        )}
+
+        <div className="grid gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label className="mb-1.5 block text-xs text-muted-foreground">Кому *</Label>
+              <Input
+                value={to}
+                onChange={(e) => { setTo(e.target.value); setTouchedTo(true) }}
+                placeholder="director@firma.ru"
+                type="email"
+              />
+            </div>
+            <div>
+              <Label className="mb-1.5 block text-xs text-muted-foreground">Тема письма</Label>
+              <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Отчёт по командировке" />
+            </div>
+          </div>
+          <div>
+            <Label className="mb-1.5 block text-xs text-muted-foreground">Приписка от пилота (необязательно)</Label>
+            <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Иван Иваныч, направляю отчёт по поездке…" />
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <Checkbox checked={attachPdf} onCheckedChange={(v) => setAttachPdf(v === true)} />
+            Приложить PDF-версию отчёта во вложение
+          </label>
+        </div>
+
+        <div>
+          <div className="hud-label mb-1.5">предпросмотр письма // {tripTitle}</div>
+          <div className="overflow-hidden rounded-md border border-white/10 bg-white">
+            {previewLoading || !preview ? (
+              <div className="flex h-[380px] items-center justify-center">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">рендеринг отчёта…</span>
+              </div>
+            ) : (
+              <iframe
+                title="Предпросмотр отчёта"
+                srcDoc={preview.html}
+                className="h-[380px] w-full border-0"
+                sandbox=""
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <span className="hidden text-[11px] text-muted-foreground sm:inline">
+            {mailConfigured ? `Отправится с ${settingsData?.settings?.smtpUser}` : ''}
+          </span>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>Отмена</Button>
+            <Button
+              className="gap-1.5 bg-primary hover:bg-violet-500"
+              disabled={!to.trim() || !mailConfigured || send.isPending}
+              onClick={() => send.mutate()}
+            >
+              <Send className="h-4 w-4" />
+              {send.isPending ? 'Отправка…' : 'Отправить'}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -40,18 +40,14 @@ export function Starfield() {
       {/* Глубокий космос */}
       <div className="absolute inset-0 bg-background" />
 
-      {/* Туманности */}
+      {/* Туманности: только розово-фиолетовые, еле заметные */}
       <div
-        className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full blur-[140px] opacity-25"
-        style={{ background: 'radial-gradient(circle, #8b5cf6 0%, transparent 70%)', animation: 'drift 26s ease-in-out infinite' }}
+        className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full blur-[150px] opacity-[0.13]"
+        style={{ background: 'radial-gradient(circle, #7c3aed 0%, transparent 70%)', animation: 'drift 26s ease-in-out infinite' }}
       />
       <div
-        className="absolute top-1/3 -right-52 w-[520px] h-[520px] rounded-full blur-[150px] opacity-[0.16]"
-        style={{ background: 'radial-gradient(circle, #d946ef 0%, transparent 70%)', animation: 'drift 32s ease-in-out infinite reverse' }}
-      />
-      <div
-        className="absolute -bottom-56 left-1/4 w-[600px] h-[420px] rounded-full blur-[150px] opacity-[0.07]"
-        style={{ background: 'radial-gradient(circle, #fbbf24 0%, transparent 70%)', animation: 'drift 40s ease-in-out infinite' }}
+        className="absolute top-1/3 -right-52 w-[520px] h-[520px] rounded-full blur-[160px] opacity-[0.09]"
+        style={{ background: 'radial-gradient(circle, #a855f7 0%, transparent 70%)', animation: 'drift 32s ease-in-out infinite reverse' }}
       />
 
       {/* Звёзды */}
@@ -81,10 +77,20 @@ export function Starfield() {
         }}
       />
 
+      {/* Техническая сетка кабины — едва заметная */}
+      <div
+        className="absolute inset-0 opacity-[0.35]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.014) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.014) 1px, transparent 1px)',
+          backgroundSize: '56px 56px',
+        }}
+      />
+
       {/* Тонкая виньетка */}
       <div
         className="absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse at 50% 0%, transparent 55%, rgba(0,0,0,0.4) 100%)' }}
+        style={{ background: 'radial-gradient(ellipse at 50% 0%, transparent 55%, rgba(0,0,0,0.45) 100%)' }}
       />
     </div>
   )

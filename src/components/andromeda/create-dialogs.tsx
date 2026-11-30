@@ -301,7 +301,7 @@ export function PageCreateDialog({ open, onOpenChange, presetParentId, presetCom
                 key={t.id}
                 type="button"
                 onClick={() => setTemplate(t.id)}
-                className={`rounded-lg border p-3 text-left transition-colors ${template === t.id ? 'border-primary/60 bg-primary/10' : 'border-border hover:bg-white/5'}`}
+                className={`rounded-lg border p-3 text-left transition-colors ${template === t.id ? 'border-violet-500/30 bg-violet-500/10' : 'border-border hover:bg-white/5'}`}
               >
                 <div className="text-lg">{t.icon}</div>
                 <div className="mt-1 text-sm font-medium">{t.title}</div>

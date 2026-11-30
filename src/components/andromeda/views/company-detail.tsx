@@ -84,7 +84,7 @@ export function CompanyDetailView({ id }: { id: string }) {
               <StageBadge stage={company.stage} />
               <PriorityStars p={company.priority} />
               {company.tags.split(',').filter(Boolean).map((t) => (
-                <span key={t} className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-muted-foreground">{t.trim()}</span>
+                <span key={t} className="rounded-sm bg-white/5 px-1.5 py-0.5 text-[10px] text-muted-foreground">{t.trim()}</span>
               ))}
             </div>
           </div>
@@ -113,16 +113,16 @@ export function CompanyDetailView({ id }: { id: string }) {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
               { label: 'Визитов всего', value: ins.visitsCount, icon: Handshake, tone: 'text-violet-300' },
-              { label: 'Состоялось', value: ins.doneVisits, icon: SquareCheck, tone: 'text-emerald-300' },
-              { label: 'Последнее касание', value: `${daysSince(company.lastTouchAt)} дн.`, icon: Clock3, tone: daysSince(company.lastTouchAt) >= 60 ? 'text-rose-300' : 'text-amber-300' },
-              { label: 'ЛПР найден', value: ins.hasDecisionMaker ? 'Да' : 'Нет', icon: Star, tone: ins.hasDecisionMaker ? 'text-amber-300' : 'text-rose-300' },
+              { label: 'Состоялось', value: ins.doneVisits, icon: SquareCheck, tone: 'text-zinc-100' },
+              { label: 'Последнее касание', value: `${daysSince(company.lastTouchAt)} дн.`, icon: Clock3, tone: daysSince(company.lastTouchAt) >= 60 ? 'text-rose-300' : 'text-amber-300/90' },
+              { label: 'ЛПР найден', value: ins.hasDecisionMaker ? 'Да' : 'Нет', icon: Star, tone: ins.hasDecisionMaker ? 'text-violet-300' : 'text-zinc-500' },
             ].map((s) => (
               <div key={s.label} className="rounded-xl glass p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{s.label}</span>
+                  <span className="hud-label">{s.label}</span>
                   <s.icon className={cn('h-4 w-4', s.tone)} />
                 </div>
-                <div className="mt-1.5 font-display text-2xl font-bold">{s.value}</div>
+                <div className="mt-1.5 font-display text-2xl font-bold tabular-nums">{s.value}</div>
               </div>
             ))}
           </div>
@@ -130,15 +130,15 @@ export function CompanyDetailView({ id }: { id: string }) {
           <div className="grid gap-4 lg:grid-cols-2">
             {/* Динамика визитов */}
             <div className="rounded-xl glass p-4 md:p-5">
-              <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold"><LayoutGrid className="h-4 w-4 text-violet-400" />Визиты по месяцам</h3>
+              <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold"><LayoutGrid className="h-4 w-4 text-violet-300/80" />Визиты по месяцам</h3>
               <div className="flex h-28 items-end gap-2">
                 {ins.trend.map((m) => {
                   const max = Math.max(...ins.trend.map((x) => x.count), 1)
                   return (
                     <div key={m.month} className="flex flex-1 flex-col items-center gap-1">
-                      <span className="text-[10px] text-muted-foreground">{m.count || ''}</span>
+                      <span className="font-mono text-[10px] tabular-nums text-muted-foreground">{m.count || ''}</span>
                       <div
-                        className="w-full rounded-t bg-gradient-to-t from-violet-600/70 to-fuchsia-500/70"
+                        className="w-full rounded-t bg-violet-500/60"
                         style={{ height: `${(m.count / max) * 80}px`, minHeight: m.count ? '6px' : '2px', opacity: m.count ? 1 : 0.25 }}
                       />
                       <span className="text-[9px] text-muted-foreground">{m.month.slice(5)}</span>
@@ -150,7 +150,7 @@ export function CompanyDetailView({ id }: { id: string }) {
 
             {/* Заметки */}
             <div className="rounded-xl glass p-4 md:p-5">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><StickyNote className="h-4 w-4 text-amber-400" />Заметки о фирме</h3>
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><StickyNote className="h-4 w-4 text-violet-300/80" />Заметки о фирме</h3>
               <Textarea
                 defaultValue={company.notes || ''}
                 placeholder="Что важно помнить об этой фирме…"
@@ -183,16 +183,16 @@ export function CompanyDetailView({ id }: { id: string }) {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="truncate font-semibold">{c.name}</span>
-                        {c.role === 'ЛПР' && <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">ЛПР</span>}
-                        {c.role === 'Влиятель' && <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] text-violet-300">влиятель</span>}
-                        {c.role === 'Эксперт' && <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] text-cyan-300">эксперт</span>}
+                        {c.role === 'ЛПР' && <span className="rounded-sm bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-bold text-violet-300">ЛПР</span>}
+                        {c.role === 'Влиятель' && <span className="rounded-sm bg-violet-500/10 px-1.5 py-0.5 text-[10px] text-violet-300/80">влиятель</span>}
+                        {c.role === 'Эксперт' && <span className="rounded-sm bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-400">эксперт</span>}
                       </div>
                       {c.position && <div className="text-xs text-muted-foreground">{c.position}</div>}
                     </div>
                     <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100">
                       <button className="rounded p-1.5 hover:bg-white/10" onClick={() => { setEditingContact(c); setContactOpen(true) }} aria-label="Изменить"><Pencil className="h-3.5 w-3.5" /></button>
                       <button
-                        className="rounded p-1.5 text-rose-400 hover:bg-rose-500/10"
+                        className="rounded p-1.5 text-rose-300 hover:bg-rose-500/10"
                         aria-label="Удалить"
                         onClick={async () => {
                           await api(`/api/contacts/${c.id}`, { method: 'DELETE' })
@@ -208,7 +208,7 @@ export function CompanyDetailView({ id }: { id: string }) {
                     {c.email && <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1 text-violet-300 hover:underline"><Mail className="h-3 w-3" />{c.email}</a>}
                     {c.telegram && <span className="inline-flex items-center gap-1 text-muted-foreground"><Send className="h-3 w-3" />{c.telegram}</span>}
                   </div>
-                  {c.notes && <p className="mt-2 border-t border-white/5 pt-2 text-xs text-muted-foreground">{c.notes}</p>}
+                  {c.notes && <p className="mt-2 border-t border-white/[0.06] pt-2 text-xs text-muted-foreground">{c.notes}</p>}
                 </div>
               ))}
             </div>
@@ -227,11 +227,11 @@ export function CompanyDetailView({ id }: { id: string }) {
                   <li key={a.id} className="relative">
                     <span className={cn(
                       'absolute -left-6 top-1 h-3 w-3 rounded-full border-2',
-                      a.type === 'visit' ? 'border-fuchsia-400 bg-fuchsia-400/30' :
-                      a.type === 'stage' ? 'border-violet-400 bg-violet-400/30' :
-                      a.type === 'task' ? 'border-emerald-400 bg-emerald-400/30' :
-                      a.type === 'contact' ? 'border-cyan-400 bg-cyan-400/30' :
-                      'border-white/40 bg-white/10'
+                      a.type === 'visit' ? 'border-fuchsia-300 bg-fuchsia-300/20' :
+                      a.type === 'stage' ? 'border-violet-300 bg-violet-300/20' :
+                      a.type === 'task' ? 'border-zinc-300 bg-zinc-300/20' :
+                      a.type === 'contact' ? 'border-white/40 bg-white/10' :
+                      'border-white/25 bg-white/5'
                     )} />
                     <div className="rounded-lg glass px-4 py-2.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -286,10 +286,10 @@ function DocsTab({ companyId, files }: { companyId: string; files: FileMeta[] })
   }
 
   const icon = (mime: string) => {
-    if (mime.startsWith('image/')) return <FileImage className="h-8 w-8 text-fuchsia-400" />
-    if (mime.includes('pdf')) return <FileText className="h-8 w-8 text-rose-400" />
-    if (mime.includes('spreadsheet') || mime.includes('excel')) return <FileSpreadsheet className="h-8 w-8 text-emerald-400" />
-    if (mime.includes('presentation')) return <Presentation className="h-8 w-8 text-amber-400" />
+    if (mime.startsWith('image/')) return <FileImage className="h-8 w-8 text-zinc-400" />
+    if (mime.includes('pdf')) return <FileText className="h-8 w-8 text-zinc-400" />
+    if (mime.includes('spreadsheet') || mime.includes('excel')) return <FileSpreadsheet className="h-8 w-8 text-zinc-400" />
+    if (mime.includes('presentation')) return <Presentation className="h-8 w-8 text-zinc-400" />
     return <FileIcon className="h-8 w-8 text-zinc-400" />
   }
 
@@ -301,7 +301,7 @@ function DocsTab({ companyId, files }: { companyId: string; files: FileMeta[] })
         disabled={uploading}
         className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-8 text-sm text-muted-foreground transition-colors hover:border-violet-500/40 hover:bg-violet-500/5"
       >
-        <Upload className="h-6 w-6 text-violet-400" />
+        <Upload className="h-6 w-6 text-violet-300/80" />
         {uploading ? 'Загрузка…' : 'Перетащите или выберите файлы: PDF, DOCX, XLSX, PPTX'}
         <span className="text-[11px] text-muted-foreground/60">до 25 МБ</span>
       </button>
@@ -318,7 +318,7 @@ function DocsTab({ companyId, files }: { companyId: string; files: FileMeta[] })
                 <a href={`/api/files/${f.id}`} target="_blank" rel="noreferrer" className="rounded p-1.5 hover:bg-white/10" aria-label="Открыть"><ExternalLink className="h-4 w-4" /></a>
                 <a href={`/api/files/${f.id}?download=1`} className="rounded p-1.5 hover:bg-white/10" aria-label="Скачать"><Download className="h-4 w-4" /></a>
                 <button
-                  className="rounded p-1.5 text-rose-400 opacity-0 transition-opacity hover:bg-rose-500/10 group-hover:opacity-100 touch:opacity-100"
+                  className="rounded p-1.5 text-rose-300 opacity-0 transition-opacity hover:bg-rose-500/10 group-hover:opacity-100 touch:opacity-100"
                   aria-label="Удалить"
                   onClick={async () => {
                     await api(`/api/files/${f.id}`, { method: 'DELETE' })

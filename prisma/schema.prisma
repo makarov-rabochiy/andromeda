@@ -189,3 +189,11 @@ model Activity {
   trip      Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
   at        DateTime @default(now())
 }
+
+// ===== НАСТРОЙКИ СИСТЕМЫ (key-value: SMTP, почта по умолчанию и т.д.) =====
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

@@ -235,10 +235,10 @@ export interface AnalyticsData {
 export const TRIP_STATUSES: { value: TripStatus; label: string; color: string }[] = [
   { value: 'draft', label: 'Черновик', color: 'zinc' },
   { value: 'planning', label: 'Планируется', color: 'violet' },
-  { value: 'approved', label: 'Утверждена', color: 'amber' },
-  { value: 'active', label: 'Идёт', color: 'emerald' },
-  { value: 'done', label: 'Завершена', color: 'cyan' },
-  { value: 'reported', label: 'Отчёт сдан', color: 'fuchsia' },
+  { value: 'approved', label: 'Утверждена', color: 'ice' },
+  { value: 'active', label: 'Идёт', color: 'fuchsia' },
+  { value: 'done', label: 'Завершена', color: 'zinc' },
+  { value: 'reported', label: 'Отчёт сдан', color: 'violet' },
 ]
 
 export const VISIT_STATUSES: { value: VisitStatus; label: string }[] = [
@@ -249,15 +249,14 @@ export const VISIT_STATUSES: { value: VisitStatus; label: string }[] = [
   { value: 'cancelled', label: 'Отменён' },
 ]
 
+// Кокпит-палитра стадий: монохром стали/льда + розово-фиолетовый акцент + красный для отказа
 export const STAGE_COLORS: Record<string, string> = {
-  violet: '#8b5cf6',
-  fuchsia: '#d946ef',
-  amber: '#f59e0b',
-  emerald: '#10b981',
-  rose: '#f43f5e',
-  cyan: '#22d3ee',
-  slate: '#64748b',
-  zinc: '#a1a1aa',
+  violet: '#a78bfa',   // акцент
+  fuchsia: '#d3bfff',   // светлая сирень
+  ice: '#a3aec4',      // ледяной
+  zinc: '#8b90a0',     // алюминий
+  graphite: '#5d6170', // графит
+  rose: '#fb7185',     // тревога (отказ)
 }
 
 export const FINANCE_CATEGORIES = ['Топливо', 'Гостиница', 'Суточные', 'Представительские', 'Другое']

@@ -17,7 +17,7 @@ import { toast } from '@/hooks/use-toast'
 import {
   Plus, ChevronRight, ChevronDown, FileText, Trash2, Type, Heading1, Heading2, Heading3,
   List, CheckSquare, Quote, Lightbulb, Minus, Code2, Paperclip, File as FileIcon, FileSpreadsheet,
-  FileImage, Presentation, ExternalLink, Download, BookOpen, MoreVertical,
+  FileImage, Presentation, ExternalLink, Download, BookOpen,
 } from 'lucide-react'
 
 interface Block {
@@ -54,15 +54,15 @@ export function KnowledgeView() {
   }, [current, pages])
 
   if (isLoading || !pages) {
-    return <div className="space-y-4"><Skeleton className="h-96 rounded-xl bg-white/5" /></div>
+    return <div className="space-y-4"><Skeleton className="h-96 rounded-lg bg-white/5" /></div>
   }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
       {/* Дерево страниц */}
-      <aside className="rounded-xl glass p-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto star-scroll">
+      <aside className="rounded-lg glass p-2 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto star-scroll">
         <div className="flex items-center justify-between px-2 py-2">
-          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="hud-label flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5" />Страницы
           </span>
           <button
@@ -82,7 +82,7 @@ export function KnowledgeView() {
 
       {/* Редактор */}
       {current ? <PageEditor key={current.id} page={current} /> : (
-        <div className="flex min-h-64 items-center justify-center rounded-xl glass text-sm text-muted-foreground">
+        <div className="flex min-h-64 items-center justify-center rounded-lg glass text-sm text-muted-foreground">
           Создайте первую страницу
         </div>
       )}
@@ -115,7 +115,7 @@ function TreeNode({ node, depth, currentId, onSelect, pagesCount }: { node: Tree
       <div
         className={cn(
           'group flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm transition-colors',
-          active ? 'bg-primary/15 text-white' : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
+          active ? 'bg-primary/15 text-zinc-100' : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
         )}
         style={{ paddingLeft: depth * 14 + 8 }}
       >
@@ -131,7 +131,7 @@ function TreeNode({ node, depth, currentId, onSelect, pagesCount }: { node: Tree
           <span className="truncate">{node.page.title}</span>
         </button>
         <button
-          className="rounded p-1 text-muted-foreground opacity-0 hover:bg-rose-500/10 hover:text-rose-400 group-hover:opacity-100 touch:opacity-100"
+          className="rounded p-1 text-muted-foreground opacity-0 hover:bg-rose-500/10 hover:text-rose-300 group-hover:opacity-100 touch:opacity-100"
           aria-label="Удалить страницу"
           onClick={async (e) => {
             e.stopPropagation()
@@ -222,9 +222,9 @@ function PageEditor({ page }: { page: Page }) {
   }
 
   return (
-    <div className="rounded-xl glass">
+    <div className="rounded-lg glass">
       {/* Шапка */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/5 px-4 py-3 md:px-6">
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-3 md:px-6">
         <div className="mr-auto flex min-w-0 items-center gap-1 text-[11px] text-muted-foreground">
           {breadcrumbsOf(page).map((bc, i) => (
             <React.Fragment key={bc.id ?? i}>
@@ -233,7 +233,7 @@ function PageEditor({ page }: { page: Page }) {
             </React.Fragment>
           ))}
         </div>
-        <span className="text-[11px] text-muted-foreground">обновлено {fmtDateShort(page.updatedAt)}</span>
+        <span className="hud-label">обновлено {fmtDateShort(page.updatedAt)}</span>
       </div>
 
       <div className="px-4 py-6 md:px-10 md:py-8">
@@ -323,7 +323,7 @@ function BlockMenu({ onPick }: { onPick: (type: string) => void }) {
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs hover:bg-white/8"
             onClick={() => onPick(type)}
           >
-            <Icon className="h-4 w-4 shrink-0 text-violet-400" />
+            <Icon className="h-4 w-4 shrink-0 text-zinc-500" />
             <span className="flex-1">
               <span className="block font-medium">{meta.label}</span>
               <span className="text-[10px] text-muted-foreground">{meta.hint}</span>
@@ -409,14 +409,14 @@ function BlockRow({
       break
     case 'quote':
       body = (
-        <blockquote className="border-l-2 border-violet-500/60 pl-3 italic text-muted-foreground">
+        <blockquote className="border-l-2 border-violet-500/40 pl-3 italic text-muted-foreground">
           <textarea ref={ref} rows={1} className={cls} value={block.content} placeholder="Цитата…" onChange={(e) => onChange({ content: e.target.value })} onKeyDown={keyDown} />
         </blockquote>
       )
       break
     case 'callout':
       body = (
-        <div className="flex items-start gap-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 px-3 py-2.5">
+        <div className="flex items-start gap-2.5 rounded-md border-l-2 border-violet-500/40 bg-white/[0.03] px-3 py-2.5">
           <span className="text-lg leading-none">{block.icon || '💡'}</span>
           <textarea ref={ref} rows={1} className={cn(cls, 'min-h-6')} value={block.content} placeholder="Важная мысль…" onChange={(e) => onChange({ content: e.target.value })} onKeyDown={keyDown} />
         </div>
@@ -429,7 +429,7 @@ function BlockRow({
       body = (
         <textarea
           rows={3}
-          className="w-full resize-y rounded-lg bg-black/40 p-3 font-mono text-xs text-emerald-200/90 outline-none"
+          className="w-full resize-y rounded-lg bg-black/40 p-3 font-mono text-xs text-violet-200/80 outline-none"
           value={block.content}
           placeholder="код…"
           onChange={(e) => onChange({ content: e.target.value })}
@@ -474,7 +474,7 @@ function BlockRow({
               <button className="flex-1 rounded px-2 py-1.5 text-[11px] hover:bg-white/10" onClick={() => onMove(-1)} disabled={isFirst}>↑ Выше</button>
               <button className="flex-1 rounded px-2 py-1.5 text-[11px] hover:bg-white/10" onClick={() => onMove(1)} disabled={isLast}>↓ Ниже</button>
             </div>
-            <button className="mt-1 flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs text-rose-400 hover:bg-rose-500/10" onClick={onDelete}>
+            <button className="mt-1 flex w-full items-center gap-2 rounded px-2.5 py-2 text-xs text-rose-300 hover:bg-rose-500/10" onClick={onDelete}>
               <Trash2 className="h-3.5 w-3.5" />Удалить блок
             </button>
           </PopoverContent>
@@ -527,7 +527,7 @@ function FileBlock({ block, pageId, onChange }: { block: Block; pageId: string; 
           disabled={busy}
           className="flex w-full items-center gap-2 rounded-lg border border-dashed border-white/15 bg-white/[0.02] px-3 py-3 text-xs text-muted-foreground transition-colors hover:border-violet-500/40 hover:bg-violet-500/5"
         >
-          <Paperclip className="h-4 w-4 text-violet-400" />
+          <Paperclip className="h-4 w-4 text-zinc-500" />
           {busy ? 'Загрузка…' : 'Прикрепить файл: PDF, PPTX, DOCX, XLSX, картинка'}
         </button>
       </>
@@ -536,10 +536,10 @@ function FileBlock({ block, pageId, onChange }: { block: Block; pageId: string; 
 
   const isImage = (block.mime || '').startsWith('image/')
   const icon = () => {
-    if (isImage) return <FileImage className="h-7 w-7 text-fuchsia-400" />
-    if ((block.mime || '').includes('pdf')) return <FileIcon className="h-7 w-7 text-rose-400" />
-    if ((block.mime || '').includes('spreadsheet') || (block.mime || '').includes('excel')) return <FileSpreadsheet className="h-7 w-7 text-emerald-400" />
-    if ((block.mime || '').includes('presentation')) return <Presentation className="h-7 w-7 text-amber-400" />
+    if (isImage) return <FileImage className="h-7 w-7 text-zinc-400" />
+    if ((block.mime || '').includes('pdf')) return <FileIcon className="h-7 w-7 text-zinc-400" />
+    if ((block.mime || '').includes('spreadsheet') || (block.mime || '').includes('excel')) return <FileSpreadsheet className="h-7 w-7 text-zinc-400" />
+    if ((block.mime || '').includes('presentation')) return <Presentation className="h-7 w-7 text-zinc-400" />
     return <FileIcon className="h-7 w-7 text-zinc-400" />
   }
 
@@ -566,7 +566,7 @@ function FileBlock({ block, pageId, onChange }: { block: Block; pageId: string; 
           <Download className="h-4 w-4" />
         </a>
         <button
-          className="rounded p-1.5 text-rose-400 opacity-0 transition-opacity hover:bg-rose-500/10 group-hover/file:opacity-100 touch:opacity-100"
+          className="rounded p-1.5 text-rose-300 opacity-0 transition-opacity hover:bg-rose-500/10 group-hover/file:opacity-100 touch:opacity-100"
           aria-label="Убрать файл"
           onClick={() => onChange({ fileId: undefined, content: '', mime: undefined, size: undefined })}
         >
