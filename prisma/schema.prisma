@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,20 +7,185 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
+// ===== ВОРОНКА (редактируемые стадии) =====
+
+model Stage {
+  id        String    @id @default(cuid())
+  name      String
+  order     Int       @default(0)
+  color     String    @default("violet")
+  isWon     Boolean   @default(false)
+  isLost    Boolean   @default(false)
+  companies Company[]
+}
+
+// ===== КОМПАНИИ / КОНТАКТЫ =====
+
+model Company {
+  id          String        @id @default(cuid())
+  name        String
+  city        String?
+  industry    String?
+  website     String?
+  address     String?
+  priority    Int           @default(2) // 1 высокий, 2 средний, 3 низкий
+  tags        String        @default("") // через запятую
+  notes       String?
+  ownerId     String        @default("me") // задел под команду
+  stageId     String?
+  stage       Stage?        @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  lastTouchAt DateTime      @default(now())
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  contacts    Contact[]
+  visits      Visit[]
+  tasks       Task[]
+  pages       Page[]
+  activities  Activity[]
+  financeItems FinanceItem[]
+}
+
+model Contact {
   id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  position  String?
+  role      String? // ЛПР / Влиятель / Эксперт
+  phone     String?
+  email     String?
+  telegram  String?
+  isPrimary Boolean  @default(false)
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+// ===== ПОЕЗДКИ =====
+
+model Trip {
+  id        String          @id @default(cuid())
+  title     String
+  cities    String          @default("") // через запятую
+  dateStart DateTime
+  dateEnd   DateTime
+  goal      String?
+  status    String          @default("planning") // draft|planning|approved|active|done|reported
+  received  Float           @default(0) // получено денег на командировку
+  ownerId   String          @default("me")
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  visits     Visit[]
+  finance    FinanceItem[]
+  checklist  ChecklistItem[]
+  activities Activity[]
+}
+
+model Visit {
+  id         String   @id @default(cuid())
+  tripId     String?
+  trip       Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  companyId  String?
+  company    Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  city       String?
+  contactIds String   @default("[]") // JSON-массив id контактов
+  date       DateTime? // слот дня
+  half       String   @default("first") // first | second — половина дня
+  timeLabel  String? // "14:00"
+  kind       String   @default("visit") // visit | road
+  roadLabel  String? // "Дорога: Волгоград → Астрахань"
+  agenda     String? // повестка
+  outcome    String? // итоги встречи
+  status     String   @default("planned") // planned|confirmed|done|moved|cancelled
+  nextStep   String? // следующий шаг
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model FinanceItem {
+  id        String   @id @default(cuid())
+  tripId    String
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  category  String // Топливо|Гостиница|Суточные|Представительские|Другое|...
+  name      String
+  amount    Float    @default(0)
+  isPlanned Boolean  @default(false) // строка плана (бюджет по категории)
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  comment   String?
+  createdAt DateTime @default(now())
+}
+
+model ChecklistItem {
+  id     String  @id @default(cuid())
+  tripId String
+  trip   Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  text   String
+  done   Boolean @default(false)
+  order  Int     @default(0)
+}
+
+// ===== ЗАДАЧИ =====
+
+model Task {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  status      String   @default("todo") // todo|doing|done
+  priority    Int      @default(2) // 1 высокий, 2 средний, 3 низкий
+  dueAt       DateTime?
+  remindAt    DateTime?
+  done        Boolean  @default(false)
+  doneAt      DateTime?
+  relatedType String? // company|trip|visit|contact|page
+  relatedId   String?
+  ownerId     String   @default("me")
+  companyId   String?
+  company     Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ===== БАЗА ЗНАНИЙ (Notion-контур) =====
+
+model Page {
+  id        String   @id @default(cuid())
+  parentId  String?
+  parent    Page?    @relation("PageTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Page[]   @relation("PageTree")
+  title     String
+  icon      String   @default("📄")
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  blocks    String   @default("[]") // JSON-массив блоков
+  template  String?
+  ownerId   String   @default("me")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-model Post {
+model FileItem {
+  id          String   @id @default(cuid())
+  name        String
+  mime        String
+  size        Int      @default(0)
+  path        String // путь на диске
+  relatedType String? // page|company|trip
+  relatedId   String?
+  ownerId     String   @default("me")
+  createdAt   DateTime @default(now())
+}
+
+// ===== ЖУРНАЛ АКТИВНОСТИ =====
+
+model Activity {
   id        String   @id @default(cuid())
+  type      String // visit|task|stage|note|file|finance|trip|company|contact
   title     String
-  content   String?
-  published Boolean  @default(false)
-  authorId  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  detail    String?
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  tripId    String?
+  trip      Trip?    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  at        DateTime @default(now())
 }
