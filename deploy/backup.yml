@@ -1,0 +1,38 @@
+name: Turso backup
+
+# Ежедневный бэкап продакшен-БД Andromeda (Turso) через защищённый эндпоинт.
+# Секрет BACKUP_SECRET берётся из GitHub Secrets (дублирует env Vercel).
+
+on:
+  schedule:
+    # 03:00 UTC = 06:00 МСК — низкая активность
+    - cron: '0 3 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    name: Dump and store
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download dump
+        env:
+          BACKUP_SECRET: ${{ secrets.BACKUP_SECRET }}
+        run: |
+          curl -sf --max-time 120 \
+            -H "x-backup-secret: ${BACKUP_SECRET}" \
+            https://andromeda-os-v1a.vercel.app/api/backup \
+            -o "andromeda-backup-$(date -u +%F).json"
+          python3 -c "
+          import json,glob
+          f = glob.glob('andromeda-backup-*.json')[0]
+          d = json.load(open(f))
+          print(f'OK: {d[\"tableCount\"]} tables, {d[\"totalRows\"]} rows, generated {d[\"generatedAt\"]}')
+          assert d['tableCount'] >= 15, 'В дампе подозрительно мало таблиц!'
+          "
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: andromeda-backup-${{ github.run_id }}
+          path: andromeda-backup-*.json
+          retention-days: 90
