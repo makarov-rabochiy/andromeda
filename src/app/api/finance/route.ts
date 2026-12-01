@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody } from '@/lib/api-helpers'
+import { ok, bad, parseBody, requireAuth } from '@/lib/api-helpers'
 
 export async function GET(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const url = new URL(req.url)
   const tripId = url.searchParams.get('tripId')
   const items = await db.financeItem.findMany({
@@ -13,6 +15,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const body = await parseBody<{
     tripId?: string; category?: string; name?: string; amount?: number
     isPlanned?: boolean; companyId?: string; comment?: string

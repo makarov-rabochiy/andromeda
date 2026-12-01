@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { bad, ok, parseBody, logActivity } from '@/lib/api-helpers'
+import { bad, ok, parseBody, logActivity, requireAuth } from '@/lib/api-helpers'
 import { buildTripReportEmail } from '@/lib/report-html'
 import { buildTripPdf } from '@/lib/trip-pdf'
 import { sendMail, getMailSettings } from '@/lib/mailer'
@@ -10,6 +10,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Отправка отчёта поездки на почту (SMTP, по умолчанию mail.ru) */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const body = await parseBody<{ to?: string; subject?: string; attachPdf?: boolean; note?: string }>(req)
 

@@ -5,6 +5,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.body && !(init.body instanceof FormData)) headers['Content-Type'] = 'application/json'
   const res = await fetch(path, { ...init, headers: { ...headers, ...init?.headers as Record<string, string> } })
   if (!res.ok) {
+    // Сессия истекла или отозвана — на страницу входа
+    if (res.status === 401 && typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+      window.location.href = '/login'
+      throw new Error('Требуется авторизация')
+    }
     let msg = res.statusText
     try {
       const j = await res.json()

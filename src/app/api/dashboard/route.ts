@@ -1,8 +1,10 @@
 import { db } from '@/lib/db'
-import { ok } from '@/lib/api-helpers'
+import { ok, requireAuth } from '@/lib/api-helpers'
 import type { DashboardData, Notification } from '@/lib/types'
 
 export async function GET() {
+  const denied = await requireAuth()
+  if (denied) return denied
   const now = new Date()
   const startOfWeek = new Date(now)
   startOfWeek.setHours(0, 0, 0, 0)

@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody, logActivity, touchCompany } from '@/lib/api-helpers'
+import { ok, bad, parseBody, logActivity, touchCompany, requireAuth } from '@/lib/api-helpers'
 
 export async function GET(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const url = new URL(req.url)
   const tripId = url.searchParams.get('tripId')
   const from = url.searchParams.get('from')
@@ -21,6 +23,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const body = await parseBody<{
     tripId?: string; companyId?: string; city?: string; contactIds?: string[]
     date?: string; half?: string; timeLabel?: string; kind?: string; roadLabel?: string

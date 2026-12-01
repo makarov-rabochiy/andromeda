@@ -1,11 +1,13 @@
 import { db } from '@/lib/db'
-import { bad } from '@/lib/api-helpers'
+import { bad, requireAuth } from '@/lib/api-helpers'
 import { readFile, unlink } from 'fs/promises'
 import path from 'path'
 
 const STORAGE = path.join(process.cwd(), 'storage', 'uploads')
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const url = new URL(req.url)
   const download = url.searchParams.get('download') === '1'
@@ -26,6 +28,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const item = await db.fileItem.findUnique({ where: { id } })
   if (item) {

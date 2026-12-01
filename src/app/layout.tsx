@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Unbounded, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -42,6 +43,7 @@ export default function RootLayout({
     <html lang="ru" className="dark" suppressHydrationWarning>
       <body className={`${manrope.variable} ${unbounded.variable} ${jbmono.variable} antialiased bg-background text-foreground`}>
         {children}
+        <Analytics />
         <Toaster />
       </body>
     </html>

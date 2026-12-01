@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { bad } from '@/lib/api-helpers'
+import { bad, requireAuth } from '@/lib/api-helpers'
 import { Workbook } from 'exceljs'
 
 export const dynamic = 'force-dynamic'
@@ -16,6 +16,8 @@ function fmtDate(d: Date) {
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const trip = await db.trip.findUnique({
     where: { id },

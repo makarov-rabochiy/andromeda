@@ -11,6 +11,7 @@ export type View =
   | 'calendar'
   | 'analytics'
   | 'settings'
+  | 'admin'
 
 export type CreateDialog = 'company' | 'trip' | 'task' | 'page' | null
 

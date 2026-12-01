@@ -1,4 +1,6 @@
 import { db } from '@/lib/db'
+import { auth } from '@/lib/auth'
+import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 
 export function ok(data: unknown, init?: ResponseInit) {
@@ -7,6 +9,44 @@ export function ok(data: unknown, init?: ResponseInit) {
 
 export function bad(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status })
+}
+
+/**
+ * Guard для API-роутов: проверяет сессию в БД.
+ * Возвращает Response (401), если пользователь не авторизован, иначе null.
+ *
+ * Использование в начале каждого обработчика:
+ *   const denied = await requireAuth()
+ *   if (denied) return denied
+ */
+export async function requireAuth(): Promise<NextResponse | null> {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() })
+    if (!session?.user) {
+      return NextResponse.json({ error: 'Требуется авторизация' }, { status: 401 })
+    }
+    return null
+  } catch {
+    return NextResponse.json({ error: 'Требуется авторизация' }, { status: 401 })
+  }
+}
+
+/**
+ * Guard только для администраторов: 401 — нет сессии, 403 — не админ.
+ */
+export async function requireAdmin(): Promise<NextResponse | null> {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() })
+    if (!session?.user) {
+      return NextResponse.json({ error: 'Требуется авторизация' }, { status: 401 })
+    }
+    if (session.user.role !== 'admin') {
+      return NextResponse.json({ error: 'Доступ только для администратора' }, { status: 403 })
+    }
+    return null
+  } catch {
+    return NextResponse.json({ error: 'Требуется авторизация' }, { status: 401 })
+  }
 }
 
 export async function logActivity(data: {

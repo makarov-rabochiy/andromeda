@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody, logActivity, touchCompany } from '@/lib/api-helpers'
+import { ok, bad, parseBody, logActivity, touchCompany, requireAuth } from '@/lib/api-helpers'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const company = await db.company.findUnique({
     where: { id },
@@ -56,6 +58,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const body = await parseBody<{
     name?: string; city?: string; industry?: string; website?: string; address?: string
@@ -89,6 +93,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   await db.company.delete({ where: { id } }).catch(() => null)
   return ok({ deleted: true })

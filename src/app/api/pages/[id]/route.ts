@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody } from '@/lib/api-helpers'
+import { ok, bad, parseBody, requireAuth } from '@/lib/api-helpers'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const page = await db.page.findUnique({
     where: { id },
@@ -12,6 +14,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const body = await parseBody<{
     title?: string; icon?: string; blocks?: unknown[]
@@ -36,6 +40,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   await db.page.delete({ where: { id } }).catch(() => null)
   return ok({ deleted: true })

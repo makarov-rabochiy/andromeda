@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody, logActivity } from '@/lib/api-helpers'
+import { ok, bad, parseBody, logActivity, requireAuth } from '@/lib/api-helpers'
 
 export async function GET(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const url = new URL(req.url)
   const q = url.searchParams.get('q')?.trim().toLowerCase()
   const stageId = url.searchParams.get('stageId')
@@ -23,6 +25,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const body = await parseBody<{
     name?: string; city?: string; industry?: string; website?: string; address?: string
     priority?: number; tags?: string; notes?: string; stageId?: string

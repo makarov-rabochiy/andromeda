@@ -190,6 +190,81 @@ model Activity {
   at        DateTime @default(now())
 }
 
+// ===== АУТЕНТИФИКАЦИЯ (Better Auth: пользователи, сессии, аккаунты) =====
+
+model User {
+  id             String    @id
+  name           String
+  email          String    @unique
+  emailVerified  Boolean   @default(false)
+  image          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  username       String?   @unique
+  displayUsername String?
+  // admin plugin
+  role           String    @default("user")
+  banned         Boolean   @default(false)
+  banReason      String?
+  banExpires     DateTime?
+
+  sessions Session[]
+  accounts Account[]
+}
+
+model Session {
+  id             String   @id
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token          String   @unique
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+}
+
+model Account {
+  id                    String    @id
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ===== ЖУРНАЛ ОШИБОК (встроенный мониторинг вместо Sentry) =====
+
+model ErrorLog {
+  id        String   @id @default(cuid())
+  message   String
+  stack     String?
+  path      String?
+  method    String?
+  userId    String?
+  createdAt DateTime @default(now())
+}
+
 // ===== НАСТРОЙКИ СИСТЕМЫ (key-value: SMTP, почта по умолчанию и т.д.) =====
 
 model Setting {

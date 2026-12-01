@@ -1,11 +1,13 @@
 import { db } from '@/lib/db'
-import { ok } from '@/lib/api-helpers'
+import { ok, requireAuth } from '@/lib/api-helpers'
 import type { AnalyticsData } from '@/lib/types'
 
 const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
 const WEEKDAYS_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 
 export async function GET() {
+  const denied = await requireAuth()
+  if (denied) return denied
   const [stages, visits, trips] = await Promise.all([
     db.stage.findMany({ orderBy: { order: 'asc' }, include: { _count: { select: { companies: true } } } }),
     db.visit.findMany(),

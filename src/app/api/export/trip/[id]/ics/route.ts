@@ -1,10 +1,12 @@
 import { db } from '@/lib/db'
-import { bad } from '@/lib/api-helpers'
+import { bad, requireAuth } from '@/lib/api-helpers'
 
 export const dynamic = 'force-dynamic'
 
 /** ICS-файл поездки — импорт в Google Calendar / Apple Calendar / Outlook */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const trip = await db.trip.findUnique({
     where: { id },

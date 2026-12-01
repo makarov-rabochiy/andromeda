@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody, logActivity } from '@/lib/api-helpers'
+import { ok, bad, parseBody, logActivity, requireAuth } from '@/lib/api-helpers'
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const body = await parseBody<{
     title?: string; description?: string; status?: string; priority?: number
@@ -31,6 +33,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   await db.task.delete({ where: { id } }).catch(() => null)
   return ok({ deleted: true })

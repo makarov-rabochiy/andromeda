@@ -1,9 +1,11 @@
 import { db } from '@/lib/db'
-import { ok } from '@/lib/api-helpers'
+import { ok, requireAuth } from '@/lib/api-helpers'
 
 // SQLite LIKE не регистронезависим для кириллицы — фильтруем в JS.
 // Для масштабов личной CRM (сотни записей) это быстрее и корректнее.
 export async function GET(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const url = new URL(req.url)
   const q = url.searchParams.get('q')?.trim().toLowerCase()
   if (!q) return ok({ companies: [], contacts: [], trips: [], pages: [], tasks: [] })

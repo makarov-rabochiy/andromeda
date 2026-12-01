@@ -1,11 +1,13 @@
 import { db } from '@/lib/db'
-import { bad, ok } from '@/lib/api-helpers'
+import { bad, ok, requireAuth } from '@/lib/api-helpers'
 import { buildTripReportEmail } from '@/lib/report-html'
 
 export const dynamic = 'force-dynamic'
 
 /** HTML отчёта поездки — для предпросмотра в диалоге отправки */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const trip = await db.trip.findUnique({
     where: { id },

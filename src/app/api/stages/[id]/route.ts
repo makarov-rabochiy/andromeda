@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody } from '@/lib/api-helpers'
+import { ok, bad, parseBody, requireAuth } from '@/lib/api-helpers'
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const body = await parseBody<{ name?: string; color?: string; isWon?: boolean; isLost?: boolean; order?: number }>(req)
   const data: Record<string, unknown> = {}
@@ -19,6 +21,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const { id } = await params
   const url = new URL(req.url)
   const moveTo = url.searchParams.get('moveTo')

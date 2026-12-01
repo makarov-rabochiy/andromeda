@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody, logActivity } from '@/lib/api-helpers'
+import { ok, bad, parseBody, logActivity, requireAuth } from '@/lib/api-helpers'
 
 export async function GET() {
+  const denied = await requireAuth()
+  if (denied) return denied
   const trips = await db.trip.findMany({
     orderBy: { dateStart: 'desc' },
     include: { _count: { select: { visits: true } } },
@@ -10,6 +12,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const body = await parseBody<{
     title?: string; cities?: string; dateStart?: string; dateEnd?: string
     goal?: string; status?: string; received?: number

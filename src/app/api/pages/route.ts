@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody } from '@/lib/api-helpers'
+import { ok, bad, parseBody, requireAuth } from '@/lib/api-helpers'
 
 export async function GET() {
+  const denied = await requireAuth()
+  if (denied) return denied
   const pages = await db.page.findMany({
     orderBy: { updatedAt: 'desc' },
     include: { company: { select: { id: true, name: true } } },
@@ -10,6 +12,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const body = await parseBody<{
     title?: string; icon?: string; parentId?: string | null
     companyId?: string | null; template?: string; blocks?: unknown[]

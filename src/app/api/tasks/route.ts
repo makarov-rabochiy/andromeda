@@ -1,7 +1,9 @@
 import { db } from '@/lib/db'
-import { ok, bad, parseBody, logActivity } from '@/lib/api-helpers'
+import { ok, bad, parseBody, logActivity, requireAuth } from '@/lib/api-helpers'
 
 export async function GET(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const url = new URL(req.url)
   const companyId = url.searchParams.get('companyId')
   const tasks = await db.task.findMany({
@@ -13,6 +15,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   const body = await parseBody<{
     title?: string; description?: string; priority?: number; dueAt?: string
     remindAt?: string; companyId?: string; relatedType?: string; relatedId?: string

@@ -4,6 +4,7 @@ import * as React from 'react'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { useNav, type View } from '@/lib/store'
+import { authClient } from '@/lib/auth-client'
 import type { DashboardData } from '@/lib/types'
 import { Starfield } from './starfield'
 import { CreateDialogs } from './create-dialogs'
@@ -16,8 +17,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Badge } from '@/components/ui/badge'
 import {
-  LayoutDashboard, Building2, Rocket, SquareCheck, BookOpen, CalendarDays, BarChart3, Settings2,
-  Search, Bell, Plus, Orbit, AlertTriangle, Clock, Snowflake, Menu,
+  LayoutDashboard, Building2, Rocket, SquareCheck, BookOpen, CalendarDays, BarChart3, Settings2, ShieldCheck,
+  Search, Bell, Plus, Orbit, AlertTriangle, Clock, Snowflake, Menu, LogOut,
 } from 'lucide-react'
 
 import { DashboardView } from './views/dashboard'
@@ -30,6 +31,7 @@ import { KnowledgeView } from './views/knowledge'
 import { CalendarView } from './views/calendar-view'
 import { AnalyticsView } from './views/analytics'
 import { SettingsView } from './views/settings'
+import { AdminView } from './views/admin'
 
 const NAV_MAIN: { view: View; label: string; icon: React.ElementType }[] = [
   { view: 'dashboard', label: 'Дашборд', icon: LayoutDashboard },
@@ -52,6 +54,7 @@ const VIEW_TITLES: Record<View, string> = {
   calendar: 'Календарь',
   analytics: 'Аналитика',
   settings: 'Настройки',
+  admin: 'Администрирование',
 }
 
 function NavItem({ label, icon: Icon, active, onClick }: { label: string; icon: React.ElementType; active: boolean; onClick: () => void }) {
@@ -74,14 +77,71 @@ function NavItem({ label, icon: Icon, active, onClick }: { label: string; icon: 
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const { view, setView } = useNav()
+  const { data: session } = authClient.useSession()
+  const isAdmin = session?.user?.role === 'admin'
   return (
     <nav className="flex flex-col gap-1 px-3" aria-label="Основная навигация">
       {NAV_MAIN.map((n) => <NavItem key={n.view} {...n} active={view === n.view} onClick={() => { setView(n.view); onNavigate?.() }} />)}
       <div className="px-3 pb-1 pt-4 text-[10px] uppercase tracking-[0.18em] text-muted-foreground/60">Пространство</div>
       {NAV_SPACE.map((n) => <NavItem key={n.view} {...n} active={view === n.view} onClick={() => { setView(n.view); onNavigate?.() }} />)}
       <div className="px-3 pb-1 pt-4 text-[10px] uppercase tracking-[0.18em] text-muted-foreground/60">Система</div>
+      {isAdmin && <NavItem label="Администрирование" icon={ShieldCheck} active={view === 'admin'} onClick={() => { setView('admin'); onNavigate?.() }} />}
       <NavItem label="Настройки" icon={Settings2} active={view === 'settings'} onClick={() => { setView('settings'); onNavigate?.() }} />
     </nav>
+  )
+}
+
+function UserBlock() {
+  const { data: session, isPending } = authClient.useSession()
+  const [signingOut, setSigningOut] = React.useState(false)
+  const user = session?.user
+  const initials = (user?.username || user?.name || '?').slice(0, 1).toUpperCase()
+
+  const signOut = async () => {
+    setSigningOut(true)
+    try {
+      await authClient.signOut()
+    } finally {
+      window.location.href = '/login'
+    }
+  }
+
+  if (isPending) {
+    return <div className="flex items-center gap-2.5"><div className="h-9 w-9 animate-pulse rounded-sm bg-white/10" /><div className="h-3 w-24 animate-pulse rounded bg-white/10" /></div>
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-violet-500/40 bg-violet-500/10 font-mono text-xs font-bold text-violet-300">
+          {initials}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-medium">{user?.name || user?.username || 'Экипаж'}</div>
+          <div className="hud-label mt-0.5 flex items-center gap-1">
+            <span className="inline-block h-1 w-1 rounded-full bg-violet-400" />
+            {user?.role === 'admin' ? 'командир корабля' : 'пилот'}
+            {' // '}
+            {user?.username || '—'}
+          </div>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 shrink-0 text-muted-foreground hover:text-rose-300"
+          onClick={signOut}
+          disabled={signingOut}
+          aria-label="Выйти"
+          title="Выйти"
+        >
+          {signingOut ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white/60" /> : <LogOut className="h-4 w-4" />}
+        </Button>
+      </div>
+      <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.15em] text-muted-foreground/60">
+        <span>ANDROMEDA v1.1</span>
+        <span className="flex items-center gap-1"><span className="inline-block h-1 w-1 animate-pulse rounded-full bg-violet-400" />SYS OK</span>
+      </div>
+    </div>
   )
 }
 
@@ -202,7 +262,14 @@ function QuickAdd() {
 
 function MobileMoreSheet() {
   const [open, setOpen] = React.useState(false)
-  const all = [...NAV_MAIN, ...NAV_SPACE, { view: 'settings' as View, label: 'Настройки', icon: Settings2 }]
+  const { data: session } = authClient.useSession()
+  const isAdmin = session?.user?.role === 'admin'
+  const all = [
+    ...NAV_MAIN,
+    ...NAV_SPACE,
+    ...(isAdmin ? [{ view: 'admin' as View, label: 'Админ', icon: ShieldCheck }] : []),
+    { view: 'settings' as View, label: 'Настройки', icon: Settings2 },
+  ]
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <button
@@ -273,6 +340,7 @@ function Shell() {
       case 'calendar': return <CalendarView />
       case 'analytics': return <AnalyticsView />
       case 'settings': return <SettingsView />
+      case 'admin': return <AdminView />
       default: return <DashboardView />
     }
   }
@@ -288,19 +356,7 @@ function Shell() {
             <SidebarNav />
           </div>
           <div className="border-t border-white/[0.06] p-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-violet-500/40 bg-violet-500/10 font-mono text-xs font-bold text-violet-300">М</div>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">Макаров А.А.</div>
-                <div className="hud-label mt-0.5 flex items-center gap-1">
-                  <span className="inline-block h-1 w-1 rounded-full bg-violet-400" />пилот // один
-                </div>
-              </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.15em] text-muted-foreground/60">
-              <span>ANDROMEDA v1.1</span>
-              <span className="flex items-center gap-1"><span className="inline-block h-1 w-1 animate-pulse rounded-full bg-violet-400" />SYS OK</span>
-            </div>
+            <UserBlock />
           </div>
         </aside>
 

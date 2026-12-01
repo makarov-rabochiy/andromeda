@@ -1,5 +1,5 @@
 import { db } from '@/lib/db'
-import { ok, bad } from '@/lib/api-helpers'
+import { ok, bad, requireAuth } from '@/lib/api-helpers'
 import { mkdir, writeFile } from 'fs/promises'
 import path from 'path'
 import { randomUUID } from 'crypto'
@@ -7,6 +7,8 @@ import { randomUUID } from 'crypto'
 const STORAGE = path.join(process.cwd(), 'storage', 'uploads')
 
 export async function POST(req: Request) {
+  const denied = await requireAuth()
+  if (denied) return denied
   try {
     const form = await req.formData()
     const file = form.get('file') as File | null
