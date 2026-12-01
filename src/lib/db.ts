@@ -1,11 +1,13 @@
 import { PrismaClient } from '@prisma/client'
-import { createClient, type Client } from '@libsql/client'
 import { PrismaLibSQL } from '@prisma/adapter-libsql'
 
 /**
  * Гибридный клиент Andromeda:
  * - локальная разработка (sandbox): файловый SQLite через стандартный движок Prisma;
  * - продакшен (Vercel): удалённая БД Turso (libSQL) через driver adapter.
+ *
+ * ВАЖНО: в @prisma/adapter-libsql 6.x конструктор PrismaLibSQL принимает
+ * КОНФИГ { url, authToken }, а не готовый клиент @libsql/client.
  *
  * Переменные окружения:
  *   DATABASE_URL       — file:... локально, libsql://... на проде
@@ -33,8 +35,7 @@ function createDb(): PrismaClient {
     authToken = authToken || params.get('authToken') || undefined
   }
 
-  const libsql: Client = createClient({ url: cleanUrl, authToken })
-  const adapter = new PrismaLibSQL(libsql)
+  const adapter = new PrismaLibSQL({ url: cleanUrl, authToken })
   return new PrismaClient({ adapter, log: ['error', 'warn'] })
 }
 
