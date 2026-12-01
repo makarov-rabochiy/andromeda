@@ -19,7 +19,9 @@ export function middleware(req: NextRequest) {
   const isPublicApi = PUBLIC_API.some((p) => pathname === p || pathname.startsWith(p + '/'))
   if (isPublicPage || isPublicApi) return NextResponse.next()
 
-  const hasSessionCookie = req.cookies.getAll().some((c) => c.name.startsWith('better-auth'))
+  // Имя cookie на http — better-auth.session_token,
+  // на https — __Secure-better-auth.session_token
+  const hasSessionCookie = req.cookies.getAll().some((c) => c.name.includes('better-auth'))
   if (hasSessionCookie) return NextResponse.next()
 
   if (pathname.startsWith('/api/')) {
