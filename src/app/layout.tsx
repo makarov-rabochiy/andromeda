@@ -3,22 +3,23 @@ import { Manrope, Unbounded, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
+// Все три шрифта — variable: weight указываем диапазоном, иначе next/font падает на проде
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["cyrillic", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "200 800",
 });
 
 const unbounded = Unbounded({
   variable: "--font-unbounded",
   subsets: ["cyrillic", "latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: "200 900",
 });
 
 const jbmono = JetBrains_Mono({
   variable: "--font-jbmono",
   subsets: ["cyrillic", "latin"],
-  weight: ["400", "500", "700"],
+  weight: "100 800",
 });
 
 export const metadata: Metadata = {
